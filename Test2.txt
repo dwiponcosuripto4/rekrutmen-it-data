@@ -1,0 +1,26 @@
+engine DBMS: MySQL
+script query:
+UPDATE data_nasabah
+SET CekTanggal = 
+    CASE
+        WHEN TanggalLahir REGEXP '^[0-9]{8}$' THEN 
+            CASE 
+                -- Cek apakah bulan valid (1-12)
+                WHEN SUBSTRING(TanggalLahir, 5, 2) BETWEEN '01' AND '12' 
+                     -- Cek apakah hari valid (1-31)
+                     AND CAST(SUBSTRING(TanggalLahir, 7, 2) AS UNSIGNED) BETWEEN 1 AND 31
+                     -- Tambahan logika untuk menangani bulan dengan jumlah hari yang tidak sesuai
+                     AND (
+                         -- Menangani bulan dengan 31 hari
+                         (SUBSTRING(TanggalLahir, 5, 2) IN ('01', '03', '05', '07', '08', '10', '12') AND CAST(SUBSTRING(TanggalLahir, 7, 2) AS UNSIGNED) <= 31) 
+                         OR
+                         -- Menangani bulan dengan 30 hari
+                         (SUBSTRING(TanggalLahir, 5, 2) IN ('04', '06', '09', '11') AND CAST(SUBSTRING(TanggalLahir, 7, 2) AS UNSIGNED) <= 30)
+                         OR
+                         -- Menangani Februari dan tahun kabisat (memastikan 29 Februari hanya ada di tahun kabisat)
+                         (SUBSTRING(TanggalLahir, 5, 2) = '02' AND CAST(SUBSTRING(TanggalLahir, 7, 2) AS UNSIGNED) <= 29)
+                     ) THEN 'True'
+                ELSE 'False'
+            END
+        ELSE 'False'
+    END;

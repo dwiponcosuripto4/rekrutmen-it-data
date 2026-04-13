@@ -1,0 +1,12 @@
+engine DBMS: MySQL
+script query:
+SELECT 
+    a.nama AS cabkor, 
+    b.nama AS cabang, 
+    c.nama AS unit_kerja
+FROM 
+    data_cabang a
+LEFT JOIN 
+    data_cabang b ON a.id = b.induk  -- Menggabungkan cabang dengan induknya
+LEFT JOIN 
+    data_cabang c ON b.id = c.induk;  -- Menggabungkan unit_kerja dengan cabangnya
